@@ -22,6 +22,7 @@ export default function SearchBar({
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [results, setResults] = useState<Report[]>([]);
+  const [totalResults, setTotalResults] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -46,6 +47,8 @@ export default function SearchBar({
 
         if (!isApiError(response)) {
           setResults(response.data);
+          // The dropdown shows at most 5; report how many matched in total.
+          setTotalResults(response.meta?.totalItems ?? response.data.length);
         } else {
           setResults([]);
           console.error('Search error:', response.message);
@@ -249,7 +252,7 @@ export default function SearchBar({
             <>
               <div className="p-3 border-b border-slate-100 bg-slate-50">
                 <p className="text-xs font-medium text-slate-600">
-                  {results.length} result{results.length !== 1 ? 's' : ''} found
+                  {totalResults} result{totalResults !== 1 ? 's' : ''} found
                 </p>
               </div>
               <div className="divide-y divide-slate-100">
