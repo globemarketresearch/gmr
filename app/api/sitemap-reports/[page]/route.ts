@@ -39,7 +39,10 @@ export async function GET(
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${res.data
   .map((item) => {
-    const lastmod = new Date(item.publish_date || item.updated_at).toISOString();
+    // updated_at is the real last-modified time. Report publish_date is
+    // date-only (always midnight), which gave every report on a day the same
+    // lastmod and made the sitemap look machine-generated.
+    const lastmod = new Date(item.updated_at || item.publish_date || Date.now()).toISOString();
     return `  <url>
     <loc>${BASE_URL}/reports/${item.slug}</loc>
     <lastmod>${lastmod}</lastmod>
